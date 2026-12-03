@@ -1,0 +1,31 @@
+---
+// The header: the lockup and "Docs", the three sections, search, the changelog, GitHub and the
+// theme. On a phone the sections move into the menu (Sidebar.astro).
+import SiteTitle from "@astrojs/starlight/components/SiteTitle.astro";
+import ThemeSelect from "@astrojs/starlight/components/ThemeSelect.astro";
+import Search from "./Search.astro";
+import { SECTIONS, sectionOf } from "../lib/site";
+
+const current = sectionOf(Astro.url.pathname);
+---
+<div class="la-header">
+  <div class="la-brand">
+    <SiteTitle />
+    <span class="la-divider" aria-hidden="true"></span>
+    <a class="la-docs" href="/">Docs</a>
+  </div>
+  <nav class="la-tabs" aria-label="Sections">
+    {SECTIONS.map((s) => (
+      <a href={s.href} class:list={["la-tab", { on: current?.id === s.id }]} aria-current={current?.id === s.id ? "true" : undefined}>{s.label}</a>
+    ))}
+  </nav>
+  <div class="la-spacer"></div>
+  <Search />
+  <div class="la-right">
+    <a class="la-tab" href="https://lightair.app/changelog">Changelog</a>
+    <a class="la-icon" href="https://github.com/Lightair-Project/lightair-docs-site" aria-label="These docs on GitHub">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path></svg>
+    </a>
+    <ThemeSelect />
+  </div>
+</div>

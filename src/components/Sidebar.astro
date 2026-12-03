@@ -1,0 +1,18 @@
+---
+// The sidebar shows only the current section's pages. On a phone, where the header has no room
+// for them, the sections are a switcher at the top of the menu.
+import SidebarPersister from "@astrojs/starlight/components/SidebarPersister.astro";
+import SidebarSublist from "@astrojs/starlight/components/SidebarSublist.astro";
+import MobileMenuFooter from "./MobileMenuFooter.astro";
+import { SECTIONS, sectionOf } from "../lib/site";
+
+const { sidebar } = Astro.locals.starlightRoute;
+const current = sectionOf(Astro.url.pathname) ?? SECTIONS[0];
+const top = sidebar.find((e) => e.type === "group" && e.label === current.label);
+const entries = top && top.type === "group" ? top.entries : sidebar;
+---
+<nav class="la-switch md:sl-hidden" aria-label="Sections">
+  {SECTIONS.map((s) => <a href={s.href} class:list={{ on: s.id === current.id }} aria-current={s.id === current.id ? "true" : undefined}>{s.label}</a>)}
+</nav>
+<SidebarPersister><SidebarSublist sublist={entries} /></SidebarPersister>
+<div class="md:sl-hidden"><MobileMenuFooter /></div>

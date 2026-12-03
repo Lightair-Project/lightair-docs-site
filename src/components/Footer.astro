@@ -1,0 +1,28 @@
+---
+// Under every page: edit it, report a problem with it, then the previous and next pages.
+import Pagination from "@astrojs/starlight/components/Pagination.astro";
+import { REPO, SITE } from "../lib/site";
+
+const route = Astro.locals.starlightRoute;
+const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/";
+const editUrl = route.entry.filePath ? `${REPO}/edit/main/${route.entry.filePath}` : null;
+const issue = `${REPO}/issues/new?title=${encodeURIComponent(`Docs: ${route.entry.data.title}`)}&body=${encodeURIComponent(`Page: ${SITE}${path}\n\nWhat's wrong or missing:\n`)}`;
+const splash = route.entry.data.template === "splash";
+---
+{!splash && (
+  <footer class="la-foot" data-pagefind-ignore>
+    <div class="la-foot-row">
+      <a href={issue}>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg>
+        Something wrong or missing? Tell us
+      </a>
+      {editUrl && (
+        <a href={editUrl}>
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+          Edit this page on GitHub
+        </a>
+      )}
+    </div>
+    <Pagination />
+  </footer>
+)}

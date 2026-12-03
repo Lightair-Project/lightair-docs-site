@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // docs.lightair.app: the built site in ./dist, served straight from Cloudflare's asset store.
+  // No Worker code runs. `npm run deploy` builds and deploys it to the account Wrangler is signed
+  // in to (or CLOUDFLARE_ACCOUNT_ID).
+  "name": "lightair-docs",
+  "compatibility_date": "2026-12-04",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [{ "pattern": "docs.lightair.app", "custom_domain": true }]
+}

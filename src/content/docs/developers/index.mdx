@@ -1,0 +1,103 @@
+---
+title: Build on Lightair
+description: Drive a running Lightair from your own apps and agents, or extend it with widgets, shaders, scripts and helpers that people install as packages.
+template: splash
+tableOfContents: false
+editUrl: false
+---
+
+<div class="la-wide">
+<section class="la-hero not-content" style="padding-bottom: 2.5rem">
+  <p class="la-label">Developers</p>
+  <h1>Build on Lightair</h1>
+  <p class="lede">Drive a running Lightair from your own apps and agents, or extend it with packages that people install from a catalog.</p>
+</section>
+
+<section class="la-grid not-content" style="--min: 440px; padding-bottom: 4.5rem" aria-label="Choose what you're building">
+  <div class="la-path">
+    <div>
+      <h2>Control Lightair</h2>
+      <p>Your code runs anywhere and talks to Lightair over its local server. Every change it makes can be undone.</p>
+    </div>
+    <div style="display:flex;flex-direction:column">
+      <a class="la-item" href="/developers/control/connect"><span class="n">Remote API</span><span class="d">Scenes, objects, audio, outputs and events over JSON-RPC 2.0</span><span class="k">ws://…:4455/rpc</span></a>
+      <a class="la-item" href="/developers/control/mcp"><span class="n">MCP server</span><span class="d">Tools for AI agents; going live always asks the person</span><span class="k">…:4455/mcp</span></a>
+      <a class="la-item" href="/developers/control/command-line"><span class="n">Command line</span><span class="d">One call from a shell script, answered as JSON</span><span class="k">lightair call</span></a>
+      <a class="la-item" href="/developers/control/obs-websocket"><span class="n">obs-websocket tools</span><span class="d">Stream Deck, Touch Portal and bots work unchanged</span><span class="k">ws://…:4455/</span></a>
+    </div>
+  </div>
+  <div class="la-path">
+    <div>
+      <h2>Extend Lightair</h2>
+      <p>Your code ships in a package and runs inside Lightair, with only the permissions the person grants.</p>
+    </div>
+    <div style="display:flex;flex-direction:column">
+      <a class="la-item" href="/developers/extend/widgets"><span class="n">Widgets</span><span class="d">Overlays in HTML and JavaScript that react to chat and events</span><span class="k">widget</span></a>
+      <a class="la-item" href="/developers/extend/script-plugins"><span class="n">Script plugins</span><span class="d">Commands, panels and automation steps in JavaScript</span><span class="k">extension</span></a>
+      <a class="la-item" href="/developers/extend/helpers"><span class="n">Helpers</span><span class="d">A program in any language, talking JSON over stdin and stdout</span><span class="k">helper</span></a>
+      <a class="la-item" href="/developers/extend/shaders"><span class="n">Custom shaders</span><span class="d">A WGSL file for an object's Custom shader effect</span><span class="k">.wgsl</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="la-section" aria-labelledby="where">
+  <div class="la-section-head not-content" style="flex-direction:column;align-items:flex-start;gap:.5rem">
+    <h2 id="where">What a package can hold</h2>
+    <p style="margin:0;color:var(--la-secondary);font-size:.9375rem">Code that runs inside Lightair runs only in Lightair Desktop. See <a href="/developers/extend/packages">Packages</a> for every kind.</p>
+  </div>
+
+| Content | You write | What happens |
+|---|---|---|
+| Scenes, media, avatars, sounds, LUTs, automation recipes | Files and JSON | Nothing runs: Lightair adds them to your show |
+| Widgets | HTML, CSS, JavaScript | Runs in Lightair's web view, reaching only the hosts it declares |
+| Script plugins | JavaScript | Runs in its own isolate inside Lightair Desktop, with a memory and time budget |
+| Helpers | Any language | Runs as a sandboxed process of its own, beside Lightair Desktop |
+
+</section>
+
+<section class="la-section" aria-labelledby="qs">
+  <div class="la-section-head not-content">
+    <h2 id="qs">Your first widget</h2>
+    <a href="/developers/extend/widgets">Full widget guide →</a>
+  </div>
+  <div class="la-steps3">
+    <div>
+      <div class="h"><span class="la-stepn">1</span>Describe the package</div>
+
+```json title="lightair-package.json"
+{
+  "id": "com.example.thanks",
+  "name": "Thanks",
+  "version": "1.0.0",
+  "lightair": ">=1.1 <2",
+  "contents": [{ "kind": "widget", "path": "widgets/thanks" }]
+}
+```
+
+</div>
+    <div>
+      <div class="h"><span class="la-stepn">2</span>React to events</div>
+
+```js title="widgets/thanks/main.js"
+// Called for every chat message and alert
+lightair.on("event", (e) => {
+  if (lightair.kindOf(e) !== "follow") return;
+  show(`Thanks, ${e.user.display_name}`);
+});
+```
+
+</div>
+    <div>
+      <div class="h"><span class="la-stepn">3</span>Check it and build it</div>
+
+```sh title="Terminal"
+lightair-pack check thanks
+lightair-pack build thanks
+# → thanks-1.0.0.airpkg
+```
+
+<p style="margin:0;font-size:.875rem;color:var(--la-secondary)">Install the <code>.airpkg</code> in Lightair. To test without real viewers, turn on <strong>Placeholder</strong> in the widget's Inspector.</p>
+    </div>
+  </div>
+</section>
+</div>

@@ -1,0 +1,26 @@
+---
+// A section's overview: each of its groups with every page in it and the page's description.
+// Built from the sidebar, so it never lists a page the sidebar doesn't.
+import { getCollection } from "astro:content";
+import { sectionOf } from "../lib/site";
+
+const { sidebar } = Astro.locals.starlightRoute;
+const section = sectionOf(Astro.url.pathname);
+const top = sidebar.find((e) => e.type === "group" && e.label === section?.label);
+const groups = top && top.type === "group" ? top.entries.filter((e) => e.type === "group") : [];
+const docs = await getCollection("docs");
+const byPath = new Map(docs.map((d) => ["/" + d.id, d.data.description]));
+---
+{groups.map((g) => g.type === "group" && (
+  <section class="la-overview-group">
+    <h2>{g.label}</h2>
+    <div>
+      {g.entries.map((e) => e.type === "link" && (
+        <a class="la-task" href={e.href}>
+          <span style="display:flex;flex-direction:column;gap:2px"><span class="t" style="font-weight:600">{e.label}</span><span style="font-size:.875rem;color:var(--la-secondary)">{byPath.get(e.href.replace(/\/$/, ""))}</span></span>
+          <span class="arr" style="color:var(--la-tertiary)">→</span>
+        </a>
+      ))}
+    </div>
+  </section>
+))}

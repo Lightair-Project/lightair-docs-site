@@ -1,0 +1,91 @@
+---
+// One page per Remote API method, drawn from src/data/remote-api.json: what it does, its
+// parameters and result, errors and events, what an AI agent reaches it through, and the same
+// call from JSON-RPC, the command line and a script plugin.
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { Code, Tabs, TabItem } from "@astrojs/starlight/components";
+import { getCollection, type CollectionEntry } from "astro:content";
+import { inline } from "../../../lib/inline";
+
+export async function getStaticPaths() {
+  return (await getCollection("methods")).map((m) => ({ params: { method: m.id }, props: { m } }));
+}
+
+const { m } = Astro.props as { m: CollectionEntry<"methods"> };
+const d = m.data;
+const params = d.example?.params ?? (d.params.length ? "{}" : "");
+const compact = params ? JSON.stringify(JSON.parse(params)) : "";
+const rpc = JSON.stringify({ jsonrpc: "2.0", id: 1, method: m.id, ...(params ? { params: JSON.parse(params) } : {}) }, null, 2);
+const cli = `lightair call ${m.id}${compact && compact !== "{}" ? ` '${compact}'` : ""}`;
+const script = `const result = lightair.call("${m.id}", ${compact || "{}"});`;
+const long = d.summary.length >= 70 ? d.summary : `${d.summary} A method of Lightair's Remote API, called over JSON-RPC 2.0.`;
+const description = long.length <= 160 ? long : long.slice(0, long.lastIndexOf(" ", 158)) + "…";
+const scripts = d.permission && d.permission !== "never";
+---
+<StarlightPage frontmatter={{ title: m.id, description, tableOfContents: false }}>
+  <p class="la-lede not-content">{d.summary}</p>
+  <div class="la-badges">
+    <span class="la-badge">JSON-RPC 2.0</span>
+    {d.onAir && <span class="la-badge"><span class="dot" aria-hidden="true"></span>Changes what viewers see or hear</span>}
+    {d.permission && <span class="la-badge mono" title="The permission a script plugin needs">{d.permission === "never" ? "not for scripts" : d.permission}</span>}
+  </div>
+
+  {d.details && <Fragment set:html={d.details.split(/\n{2,}/).map((p) => `<p>${inline(p)}</p>`).join("")} />}
+
+  <h2 id="parameters">Parameters</h2>
+  {d.params.length ? (
+    <ul class="la-params">
+      {d.params.map((p) => (
+        <li>
+          <span class="top"><span class="name">{p.name}</span><span class="type">{p.type}</span>{p.required && <span class="req">required</span>}</span>
+          <span class="desc" set:html={inline(p.description)} />
+        </li>
+      ))}
+    </ul>
+  ) : <p>None.</p>}
+
+  {d.result.length > 0 && (
+    <>
+      <h2 id="result">Result</h2>
+      <ul class="la-params">
+        {d.result.map((p) => (
+          <li>
+            <span class="top"><span class="name">{p.name}</span><span class="type">{p.type}</span></span>
+            <span class="desc" set:html={inline(p.description)} />
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+
+  {d.errors && (<><h2 id="errors">Errors</h2><p set:html={inline(d.errors)} /></>)}
+
+  {d.events.length > 0 && (
+    <>
+      <h2 id="events">Events</h2>
+      <p>Subscribers to <a href="/developers/control/events">events</a> get {d.events.map((e, i) => <>{i > 0 && ", "}<code>{e}</code></>)}.</p>
+    </>
+  )}
+
+  {d.mcp && (
+    <>
+      <h2 id="mcp">From an AI agent</h2>
+      <p>The <a href="/developers/control/mcp">MCP server</a>'s <code>{d.mcp}</code> reaches this method.{d.onAir && <> Because it changes what viewers see or hear, Lightair can ask the person first: see <a href="/developers/control/mcp">the MCP server</a> for when it asks.</>}</p>
+    </>
+  )}
+
+  <h2 id="example">Example</h2>
+  <Tabs syncKey="lang">
+    <TabItem label="JSON-RPC"><Code code={rpc} lang="json" title="ws://localhost:4455/rpc" /></TabItem>
+    <TabItem label="Command line"><Code code={cli} lang="sh" /></TabItem>
+    {scripts && <TabItem label="Script plugin"><Code code={script} lang="js" title="main.js" /></TabItem>}
+  </Tabs>
+  {d.example?.result && (<><p class="la-label" style="margin-top:1.25rem">Result</p><Code code={d.example.result} lang="json" /></>)}
+
+  {d.related.length > 0 && (
+    <>
+      <h2 id="related">Related</h2>
+      <p>{d.related.map((r, i) => <>{i > 0 && " · "}<a class="mono" href={`/developers/remote-api/${r}`}>{r}</a></>)}</p>
+    </>
+  )}
+</StarlightPage>

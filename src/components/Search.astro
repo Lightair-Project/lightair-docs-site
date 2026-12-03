@@ -1,0 +1,206 @@
+---
+// Search: a dialog over Pagefind's index. Results come grouped: "In the app" (menus, panels and
+// settings named in pages' `where`, from /where.json), then pages by section, each with its
+// matching headings. Filters narrow it to one section. ⌘K, Ctrl+K or / opens it.
+import { SECTIONS } from "../lib/site";
+---
+<la-search>
+  <button class="la-search-button" type="button" data-open aria-label="Search the docs" aria-keyshortcuts="Meta+K Control+K">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+    <span class="la-search-label">Search docs</span>
+    <kbd class="la-search-kbd keys"><span class="k-mac">⌘K</span><span class="k-win">Ctrl K</span></kbd>
+  </button>
+  <dialog class="la-search-dialog" aria-label="Search the docs">
+    <div class="la-sd">
+      <div class="la-sd-input">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <label for="la-q" class="sr-only">Search</label>
+        <input id="la-q" type="search" placeholder="Search guides, settings and APIs" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="la-results" aria-autocomplete="list" />
+        <button type="button" class="la-sd-close" data-close><span class="kbd">esc</span><span class="sr-only">Close</span></button>
+      </div>
+      <div class="la-sd-filters" role="group" aria-label="Filter by section">
+        <button type="button" class="la-filter on" data-filter="" aria-pressed="true">All<span class="n"></span></button>
+        {SECTIONS.map((s) => <button type="button" class="la-filter" data-filter={s.label} aria-pressed="false">{s.label}<span class="n"></span></button>)}
+      </div>
+      <div class="la-sd-results" id="la-results" role="listbox" aria-label="Results"></div>
+      <div class="la-sd-foot" aria-hidden="true">
+        <span><span class="kbd">↑</span><span class="kbd">↓</span>Move</span>
+        <span><span class="kbd">↵</span>Open</span>
+        <span><span class="kbd keys"><span class="k-mac">⌘↵</span><span class="k-win">Ctrl ↵</span></span>New tab</span>
+      </div>
+    </div>
+  </dialog>
+</la-search>
+
+<script>
+  type Sub = { title: string; url: string; excerpt: string };
+  type Data = { url: string; meta: { title: string; where?: string }; excerpt: string; sub_results: Sub[]; filters: Record<string, string[]> };
+  type Where = { where: string; title: string; url: string; section: string };
+  type Pagefind = {
+    options(o: object): Promise<void>;
+    debouncedSearch(q: string, o?: object, ms?: number): Promise<null | { results: { data(): Promise<Data> }[]; totalFilters: Record<string, Record<string, number>>; unfilteredResultCount: number }>;
+  };
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+  const clean = (url: string) => url.replace(/\.html(?=$|#)/, "").replace(/\/index(?=$|#)/, "") || "/";
+
+  class LaSearch extends HTMLElement {
+    dialog!: HTMLDialogElement;
+    input!: HTMLInputElement;
+    list!: HTMLElement;
+    filter = "";
+    pagefind: Pagefind | null = null;
+    where: Where[] | null = null;
+    active = 0;
+    seq = 0;
+
+    connectedCallback() {
+      this.dialog = this.querySelector("dialog")!;
+      this.input = this.querySelector("input")!;
+      this.list = this.querySelector("#la-results")!;
+      this.querySelector("[data-open]")!.addEventListener("click", () => this.open());
+      this.querySelector("[data-close]")!.addEventListener("click", () => this.dialog.close());
+      this.dialog.addEventListener("click", (e) => { if (e.target === this.dialog) this.dialog.close(); });
+      this.input.addEventListener("input", () => this.run());
+      this.querySelectorAll<HTMLButtonElement>("[data-filter]").forEach((b) =>
+        b.addEventListener("click", () => {
+          this.filter = b.dataset.filter ?? "";
+          this.querySelectorAll<HTMLButtonElement>("[data-filter]").forEach((o) => {
+            const on = o === b;
+            o.classList.toggle("on", on);
+            o.setAttribute("aria-pressed", String(on));
+          });
+          this.run();
+          this.input.focus();
+        }),
+      );
+      this.input.addEventListener("keydown", (e) => this.key(e));
+      // Other buttons can open search, with a query: <button data-open-search="replay buffer">.
+      document.addEventListener("click", (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLElement>("[data-open-search]");
+        if (!b) return;
+        e.preventDefault();
+        this.input.value = b.dataset.openSearch ?? "";
+        this.open();
+      });
+      window.addEventListener("keydown", (e) => {
+        const typing = e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
+        if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) {
+          e.preventDefault();
+          this.dialog.open ? this.dialog.close() : this.open();
+        }
+      });
+    }
+
+    async open() {
+      this.dialog.showModal();
+      this.input.focus();
+      this.input.select();
+      if (!this.pagefind) {
+        try {
+          // @ts-ignore: built with the site
+          this.pagefind = await import(/* @vite-ignore */ "/pagefind/pagefind.js");
+          await this.pagefind!.options({ excerptLength: 22 });
+        } catch {
+          this.list.innerHTML = `<p class="la-sd-empty">Search works in the built site (<code>npm run build</code>, then <code>npm run preview</code>).</p>`;
+        }
+      }
+      if (!this.where) {
+        try { this.where = await (await fetch("/where.json")).json(); } catch { this.where = []; }
+      }
+      this.run();
+    }
+
+    async run() {
+      const q = this.input.value.trim();
+      const seq = ++this.seq;
+      if (!q) { this.list.innerHTML = ""; this.counts({}); return; }
+      if (!this.pagefind) return;
+      const filters = this.filter ? { section: this.filter } : {};
+      const search = await this.pagefind.debouncedSearch(q, { filters }, 120);
+      if (!search || seq !== this.seq) return;
+      this.counts(search.totalFilters?.section ?? {}, search.unfilteredResultCount);
+      const data = await Promise.all(search.results.slice(0, 10).map((r) => r.data()));
+      if (seq !== this.seq) return;
+
+      const words = q.toLowerCase().split(/\s+/).filter((w) => w.length > 1);
+      // One result per place in the app, linking the first page that names it.
+      const seen = new Set<string>();
+      const where = (this.where ?? [])
+        .filter((w) => !this.filter || w.section === this.filter)
+        .filter((w) => words.length > 0 && words.every((x) => w.where.toLowerCase().includes(x)))
+        .filter((w) => !seen.has(w.where) && !!seen.add(w.where))
+        .slice(0, 3);
+
+      let html = "";
+      if (where.length) {
+        html += `<div class="la-group"><div class="la-group-title">In the app</div>`;
+        for (const w of where) {
+          html += `<a class="la-res" role="option" href="${esc(w.url)}"><span class="la-res-head"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 9h18M9 9v11"></path></svg><span class="la-res-title">${esc(w.where)}</span><span class="la-tag">${esc(w.section)}</span></span><span class="la-res-path">${esc(w.title)}</span></a>`;
+        }
+        html += `</div>`;
+      }
+      const bySection = new Map<string, Data[]>();
+      for (const d of data) {
+        const s = d.filters?.section?.[0] ?? "Other";
+        bySection.set(s, [...(bySection.get(s) ?? []), d]);
+      }
+      for (const [section, items] of bySection) {
+        html += `<div class="la-group"><div class="la-group-title">${esc(section)}</div>`;
+        for (const d of items) {
+          const url = clean(d.url);
+          const api = url.startsWith("/developers/remote-api/");
+          const subs = (d.sub_results ?? []).filter((s) => clean(s.url) !== url && s.title !== d.meta.title).slice(0, 2);
+          const icon = api
+            ? `<path d="m8 7-5 5 5 5M16 7l5 5-5 5"></path>`
+            : `<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M9 13h6M9 17h4"></path>`;
+          html += `<a class="la-res" role="option" href="${esc(url)}"><span class="la-res-head"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${icon}</svg><span class="la-res-title${api ? " mono" : ""}">${esc(d.meta.title)}</span></span><span class="la-res-excerpt">${d.excerpt}</span>${d.meta.where ? `<span class="la-res-path">${esc(d.meta.where)}</span>` : ""}</a>`;
+          for (const s of subs) {
+            html += `<a class="la-sub" role="option" href="${esc(clean(s.url))}"><span class="hash">#</span><span>${esc(s.title)}</span></a>`;
+          }
+        }
+        html += `</div>`;
+      }
+      if (!html) {
+        html = this.filter
+          ? `<p class="la-sd-empty">Nothing in ${esc(this.filter)} matches. <button type="button" class="la-link" data-all>Search every section</button></p>`
+          : `<p class="la-sd-empty">Nothing matches “${esc(q)}”. Try the app's word for it, such as a panel or button name.</p>`;
+      }
+      this.list.innerHTML = html;
+      this.list.querySelector("[data-all]")?.addEventListener("click", () => (this.querySelector<HTMLButtonElement>('[data-filter=""]'))!.click());
+      this.list.querySelectorAll<HTMLElement>("[role=option]").forEach((el, i) => el.addEventListener("mousemove", () => this.select(i)));
+      this.select(0);
+    }
+
+    counts(c: Record<string, number>, all?: number) {
+      this.querySelectorAll<HTMLButtonElement>("[data-filter]").forEach((b) => {
+        const n = b.querySelector(".n")!;
+        const v = b.dataset.filter ? c[b.dataset.filter] : all;
+        n.textContent = v === undefined ? "" : String(v);
+      });
+    }
+
+    options() { return [...this.list.querySelectorAll<HTMLAnchorElement>("[role=option]")]; }
+
+    select(i: number) {
+      const opts = this.options();
+      if (!opts.length) return;
+      this.active = Math.max(0, Math.min(i, opts.length - 1));
+      opts.forEach((o, j) => { o.classList.toggle("on", j === this.active); o.setAttribute("aria-selected", String(j === this.active)); });
+      opts[this.active].scrollIntoView({ block: "nearest" });
+      this.input.setAttribute("aria-activedescendant", "");
+    }
+
+    key(e: KeyboardEvent) {
+      const opts = this.options();
+      if (e.key === "ArrowDown") { e.preventDefault(); this.select(this.active + 1); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); this.select(this.active - 1); }
+      else if (e.key === "Enter" && opts[this.active]) {
+        e.preventDefault();
+        if (e.metaKey || e.ctrlKey) window.open(opts[this.active].href, "_blank");
+        else { this.dialog.close(); location.href = opts[this.active].href; }
+      }
+    }
+  }
+  customElements.define("la-search", LaSearch);
+</script>

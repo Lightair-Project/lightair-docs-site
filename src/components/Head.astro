@@ -1,0 +1,25 @@
+---
+// Starlight's head, plus fonts, icons, the reader's platform for key labels (set before the
+// page draws, so keys never flip) and a link to the page's Markdown for agents.
+import Default from "@astrojs/starlight/components/Head.astro";
+import { Font } from "astro:assets";
+
+const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/$/, "");
+const md = path === "" ? "/index.md" : `${path}.md`;
+const hasMd = !/(^|\/)404$/.test(path);
+---
+<Default />
+<Font cssVariable="--font-inter" preload />
+<Font cssVariable="--font-mono" />
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+{hasMd && <link rel="alternate" type="text/markdown" href={md} title="This page as Markdown" />}
+<link rel="help" type="text/plain" href="/llms.txt" title="Index for AI agents" />
+<script is:inline>
+  (() => {
+    let os = null;
+    try { os = localStorage.getItem("lightair-os"); } catch {}
+    if (os !== "mac" && os !== "win") os = /Win/i.test(navigator.platform || navigator.userAgent) ? "win" : "mac";
+    document.documentElement.dataset.os = os;
+  })();
+</script>

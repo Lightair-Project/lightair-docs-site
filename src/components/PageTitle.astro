@@ -1,0 +1,129 @@
+---
+// The top of every page: where it is, Copy page, the title and its one-line description, the
+// key-label switch when the page has keys, "In short" and where it is in the app. The section
+// and the in-app places also go to the search index (data-pagefind-*).
+import { inline } from "../lib/inline";
+import { sectionOf, REPO } from "../lib/site";
+
+const route = Astro.locals.starlightRoute;
+const data = route.entry.data as typeof route.entry.data & { inShort?: string[]; where?: string[]; platforms?: string[] };
+const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/";
+const section = sectionOf(path);
+const md = `${path === "/" ? "/index" : path}.md`;
+const isMethod = path.startsWith("/developers/remote-api/");
+
+// The sidebar group this page is in, for the breadcrumb.
+type Entry = (typeof route.sidebar)[number];
+function trail(entries: Entry[], acc: string[] = []): string[] | null {
+  for (const e of entries) {
+    if (e.type === "link" && e.isCurrent) return acc;
+    if (e.type === "group") {
+      const t = trail(e.entries, [...acc, e.label]);
+      if (t) return t;
+    }
+  }
+  return null;
+}
+const crumbs = (trail(route.sidebar) ?? (section ? [section.label] : [])).slice(0, 3);
+const hasKeys = (route.entry.body ?? "").includes("<kbd>");
+const platformName: Record<string, string> = { macos: "macOS", windows: "Windows", ios: "iPhone and iPad", android: "Android" };
+const splash = data.template === "splash";
+const is404 = /(^|\/)404$/.test(path);
+const editUrl = route.entry.filePath ? `${REPO}/edit/main/${route.entry.filePath}` : null;
+---
+<span hidden data-pagefind-filter={`section:${section?.label ?? "Other"}`}></span>
+{!splash && (<>
+<div class="la-title" data-pagefind-ignore>
+  <div class="la-title-row">
+    {crumbs.length > 0 && (
+      <nav class="la-crumbs" aria-label="Breadcrumb">
+        {crumbs.map((c, i) => (i === 0 && section ? <a href={section.href}>{c}</a> : <span>{c}</span>)).flatMap((el, i) => (i ? [<span aria-hidden="true">›</span>, el] : [el]))}
+      </nav>
+    )}
+    {!is404 && <la-copy class="la-copy" data-md={md}>
+      <button type="button" class="la-btn" data-copy>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"></path></svg>
+        <span data-label>Copy page</span>
+      </button>
+      <button type="button" class="la-btn la-btn-more" aria-label="More ways to read this page" aria-haspopup="menu" aria-expanded="false" data-more>
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+      </button>
+      <div class="la-menu" role="menu" hidden>
+        <button type="button" role="menuitem" data-copy>Copy page as Markdown<small>For an AI chat or a note</small></button>
+        <a role="menuitem" href={md}>View as Markdown<small class="mono">{md}</small></a>
+        {editUrl && <a role="menuitem" href={editUrl}>Edit on GitHub<small>Suggest a fix to this page</small></a>}
+      </div>
+    </la-copy>}
+  </div>
+</div>
+{data.where?.length ? <span hidden data-pagefind-meta={`where:${data.where.join(" · ")}`}></span> : null}
+<h1 id="_top" class:list={{ mono: isMethod }}>{data.title}</h1>
+{data.description && !isMethod && <p class="la-lede" data-pagefind-ignore>{data.description}</p>}
+{(hasKeys || data.platforms?.length) && (
+  <div class="la-meta" data-pagefind-ignore>
+    {hasKeys && (
+      <la-os class="la-seg" role="group" aria-label="Show keys for">
+        <span class="pill" aria-hidden="true"></span>
+        <button type="button" data-os="mac">macOS</button>
+        <button type="button" data-os="win">Windows</button>
+      </la-os>
+    )}
+    {data.platforms?.length ? <span>Only on {data.platforms.map((p) => platformName[p]).join(" and ")}</span> : null}
+  </div>
+)}
+{data.inShort?.length ? (
+  <section class="la-short" aria-label="In short">
+    <h2 data-pagefind-ignore>In short</h2>
+    <ul>{data.inShort.map((s) => <li set:html={inline(s)} />)}</ul>
+  </section>
+) : null}
+{data.where?.length ? (
+  <p class="la-where" data-pagefind-ignore><span>In the app</span>{data.where.map((w) => <code class="crumb">{w}</code>)}</p>
+) : null}
+
+</>)}
+<script>
+  class LaCopy extends HTMLElement {
+    connectedCallback() {
+      const menu = this.querySelector<HTMLElement>(".la-menu")!;
+      const more = this.querySelector<HTMLButtonElement>("[data-more]")!;
+      const label = this.querySelector<HTMLElement>("[data-label]")!;
+      const toggle = (open: boolean) => { menu.hidden = !open; more.setAttribute("aria-expanded", String(open)); };
+      more.addEventListener("click", () => toggle(menu.hidden !== false));
+      document.addEventListener("click", (e) => { if (!this.contains(e.target as Node)) toggle(false); });
+      this.addEventListener("keydown", (e) => { if (e.key === "Escape") { toggle(false); more.focus(); } });
+      this.querySelectorAll("[data-copy]").forEach((b) =>
+        b.addEventListener("click", async () => {
+          toggle(false);
+          try {
+            const text = await (await fetch(this.dataset.md!)).text();
+            await navigator.clipboard.writeText(text);
+            label.textContent = "Copied";
+          } catch {
+            label.textContent = "Couldn't copy";
+          }
+          setTimeout(() => (label.textContent = "Copy page"), 2000);
+        }),
+      );
+    }
+  }
+  customElements.define("la-copy", LaCopy);
+
+  class LaOs extends HTMLElement {
+    connectedCallback() {
+      this.querySelectorAll<HTMLButtonElement>("[data-os]").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.documentElement.dataset.os = b.dataset.os;
+          try { localStorage.setItem("lightair-os", b.dataset.os!); } catch {}
+          this.sync();
+        });
+      });
+      this.sync();
+    }
+    sync() {
+      const os = document.documentElement.dataset.os;
+      this.querySelectorAll<HTMLButtonElement>("[data-os]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.os === os)));
+    }
+  }
+  customElements.define("la-os", LaOs);
+</script>
