@@ -50,6 +50,7 @@ import { SECTIONS } from "../lib/site";
     list!: HTMLElement;
     filter = "";
     pagefind: Pagefind | null = null;
+    failed = false;
     where: Where[] | null = null;
     active = 0;
     seq = 0;
@@ -102,6 +103,7 @@ import { SECTIONS } from "../lib/site";
           this.pagefind = await import(/* @vite-ignore */ "/pagefind/pagefind.js");
           await this.pagefind!.options({ excerptLength: 22 });
         } catch {
+          this.failed = true;
           this.list.innerHTML = `<p class="la-sd-empty">Search works in the built site (<code>npm run build</code>, then <code>npm run preview</code>).</p>`;
         }
       }
@@ -115,7 +117,9 @@ import { SECTIONS } from "../lib/site";
       const q = this.input.value.trim();
       const seq = ++this.seq;
       if (!q) { this.list.innerHTML = ""; this.counts({}); return; }
-      if (!this.pagefind) return;
+      if (this.failed) return;
+      // The index is still loading (the first search on a page): say so; open() runs this again.
+      if (!this.pagefind) { this.list.innerHTML = `<p class="la-sd-empty">Searching…</p>`; return; }
       const filters = this.filter ? { section: this.filter } : {};
       const search = await this.pagefind.debouncedSearch(q, { filters }, 120);
       if (!search || seq !== this.seq) return;
