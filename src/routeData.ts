@@ -3,7 +3,7 @@
 import { defineRouteMiddleware } from "@astrojs/starlight/route-data";
 
 export const onRequest = defineRouteMiddleware((context) => {
-  // The logo goes to "/", not "/index.html".
+  // The docs' home is "/", not "/index.html".
   context.locals.starlightRoute.siteTitleHref = "/";
   for (const tag of context.locals.starlightRoute.head) {
     for (const key of ["href", "content"] as const) {

@@ -1,7 +1,9 @@
 ---
-// The header: the lockup and "Docs", the three sections, search, the changelog, GitHub and the
-// theme. On a phone the sections move into the menu (Sidebar.astro).
-import SiteTitle from "@astrojs/starlight/components/SiteTitle.astro";
+// The header: the lockup (to lightair.app) and "Docs" (to the docs' home), the three sections,
+// search, the changelog, GitHub and the theme. On a phone the sections move into the menu
+// (Sidebar.astro).
+import lockupWhite from "../assets/brand/lightair-lockup-white.svg";
+import lockupInk from "../assets/brand/lightair-lockup-ink.svg";
 import ThemeSelect from "@astrojs/starlight/components/ThemeSelect.astro";
 import Search from "./Search.astro";
 import { SECTIONS, sectionOf } from "../lib/site";
@@ -10,9 +12,12 @@ const current = sectionOf(Astro.url.pathname);
 ---
 <div class="la-header">
   <div class="la-brand">
-    <SiteTitle />
+    <a class="site-title la-home" href="https://lightair.app" aria-label="Lightair home, lightair.app">
+      <img class="light:sl-hidden" src={lockupWhite.src} width={lockupWhite.width} height={lockupWhite.height} alt="" />
+      <img class="dark:sl-hidden" src={lockupInk.src} width={lockupInk.width} height={lockupInk.height} alt="" />
+    </a>
     <span class="la-divider" aria-hidden="true"></span>
-    <a class="la-docs" href="/">Docs</a>
+    <a class="la-docs" href="/" aria-label="Lightair Docs home">Docs</a>
   </div>
   <nav class="la-tabs" aria-label="Sections">
     {SECTIONS.map((s) => (

@@ -117,6 +117,7 @@ body { font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiase
 header.header { border-bottom-color: var(--sl-color-hairline); background: color-mix(in srgb, var(--sl-color-bg) 92%, transparent); backdrop-filter: blur(8px); }
 .la-header { display: flex; align-items: center; gap: 1.5rem; height: 100%; }
 .la-brand { display: flex; align-items: center; gap: .75rem; flex: none; }
+.la-brand .site-title { display: flex; align-items: center; }
 .la-brand .site-title img { height: 1.375rem; width: auto; }
 .la-divider { width: 1px; height: 1.125rem; background: var(--la-strong); }
 .la-docs { font-size: .9375rem; font-weight: 600; color: var(--la-secondary); text-decoration: none; }
