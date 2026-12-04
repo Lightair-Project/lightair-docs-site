@@ -42,3 +42,9 @@ Read [WRITING.md](WRITING.md) first. In short:
 | `src/lib/markdown.ts`, `src/pages/*.md.ts`, `src/pages/llms*.ts` | The Markdown versions and the agent index |
 | `src/pages/developers/remote-api/[method].astro` | A page per Remote API method |
 | `src/pages/where.json.ts` | The places in the app pages name, for search |
+
+## Licence
+
+The text (the pages in `src/content/`) is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+the code under the MIT licence (`LICENSE-MIT`). The Lightair name, logo and icon are trademarks
+and under neither: see `LICENSE`.

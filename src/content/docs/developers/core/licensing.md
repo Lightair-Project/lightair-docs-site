@@ -24,8 +24,8 @@ You may use either under one of two licences:
    it, on the GPL's terms. Those include publishing the source of anything you distribute that's
    built on it, under the GPL.
 2. **A commercial licence from the copyright holder**, for use the GPL doesn't allow, such as a
-   product whose own source isn't published. Ask the copyright holder through GitHub at
-   [github.com/MoonGoblinDev](https://github.com/MoonGoblinDev).
+   product whose own source isn't published. Write to
+   [hello@lightair.app](mailto:hello@lightair.app).
 
 The copyright holder of both is Bregas S. Wicaksono (MoonGoblin). Each repository's
 `LICENSING.md` is the authoritative text; the full GPL is in its `LICENSE` file.

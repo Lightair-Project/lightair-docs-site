@@ -1,0 +1,14 @@
+Lightair's documentation site (docs.lightair.app) is under two licences:
+
+- Its text, the pages under src/content/, is licensed under the Creative Commons Attribution 4.0
+  International licence (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/legalcode
+  You may share and adapt it, for any purpose, if you give appropriate credit ("Lightair
+  documentation, docs.lightair.app"), link to the licence and say if you made changes.
+
+- Its code, everything else, is licensed under the MIT licence, in LICENSE-MIT.
+
+Neither licence grants any right to the "Lightair" name, its logo or its app icon, which are
+trademarks of Bregas S. Wicaksono (MoonGoblin); the brand's files in this repository are not
+licensed under either: all rights reserved. Screenshots of Lightair are part of the text.
+
+Copyright (c) 2026 Bregas S. Wicaksono (MoonGoblin)

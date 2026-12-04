@@ -3,7 +3,7 @@ title: Contributing
 description: How to report a problem or send a change to lightair-core or the Lightair desktop app, what a good change looks like, and the contributor licence agreement.
 inShort:
   - "Issues, ideas and bug reports are welcome on both public repositories."
-  - "Code contributions are merged only from people who've agreed to the Lightair Contributor Licence Agreement, which is still a draft. Until it's final, outside contributions aren't merged."
+  - "Code contributions are merged only from people who've signed the Lightair Contributor Licence Agreement, once, on their first pull request."
   - "Under the agreement you keep your copyright and let the copyright holder license your work under the GPL and other terms."
 sidebar:
   order: 3
@@ -19,7 +19,8 @@ little differently from a plain GPL project.
 Open an issue on the repository it concerns. Say what you did, what you expected and what
 happened instead.
 
-For a security problem, open an issue asking for a private contact, without any details.
+For a security problem, write to [hello@lightair.app](mailto:hello@lightair.app) instead of
+opening a public issue.
 
 ## The contributor licence agreement
 
@@ -27,12 +28,7 @@ A contribution can be merged only after its author has agreed to the Lightair Co
 Agreement. One agreement covers both repositories; its text is lightair-core's
 [`docs/CLA.md`](https://github.com/Lightair-Project/lightair-core/blob/main/docs/CLA.md).
 
-:::note
-The agreement is a draft and isn't in force yet. Until it's published in its final form, outside
-contributions aren't being merged. Issues, ideas and bug reports are welcome now.
-:::
-
-In short, as the draft stands:
+In short:
 
 - **You keep the copyright** in your contributions. The agreement gives a licence; it doesn't
   transfer ownership.
@@ -49,7 +45,9 @@ In short, as the draft stands:
 - **Nothing obliges** the copyright holder to use your contribution. What goes in stays available
   to everyone under the GPL.
 
-How you sign will be set when the agreement is final.
+**How you sign:** on your first pull request to either repository, the CLA check asks you to sign
+and gives the comment to post. Posting it signs version 1.0 of the agreement for both repositories
+and every later contribution. Issues, ideas and bug reports need no signature.
 
 The agreement exists because the copyright holder licenses the code on two sets of terms: without
 it, a contribution couldn't be used in all of Lightair's products, so it can't be merged.
