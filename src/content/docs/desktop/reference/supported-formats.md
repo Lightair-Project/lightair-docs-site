@@ -14,8 +14,8 @@ sidebar:
   order: 4
 ---
 
-Lightair reads and writes video with its own code and the graphics card's. It doesn't need
-FFmpeg, codec packs or Windows Store extensions.
+Lightair reads and writes video with its own code and the graphics card's. There's nothing else
+to install: no codec packs, no converters, no Windows Store extensions.
 
 ## Files Lightair opens
 
