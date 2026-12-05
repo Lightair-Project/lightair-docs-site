@@ -30,12 +30,13 @@ upload, and recommends a canvas, bitrate and recording settings for them.
 
 | Encoder | On a Mac | On Windows |
 |---|---|---|
-| **H.264** | The Mac's media engine | The graphics card's encoder |
+| **H.264** | The Mac's media engine | The graphics card's own encoder (NVENC, AMF or Intel Quick Sync) |
 | **HEVC** | The Mac's media engine | Where the graphics card has one |
-| **ProRes 422** | The Mac's media engine | Not available |
+| **AV1** (Editor export) | Software | The graphics card's, where it has one (GeForce RTX 40, Radeon RX 7000, Intel Arc); otherwise software |
+| **ProRes 422** | The Mac's media engine | Not available (Lightair can still open ProRes files) |
 | **x264** | Software, on the processor | Software, on the processor |
 
-Encoders a computer can't use are greyed out in **Settings › Recording**.
+Encoders a computer can't use are greyed out in **Settings › Recording**. Nothing needs installing: the graphics card's decoders and encoders come with its driver, and Windows needs no Store video extensions. See [Supported video and sound formats](/desktop/reference/supported-formats).
 
 ## Features with extra needs
 

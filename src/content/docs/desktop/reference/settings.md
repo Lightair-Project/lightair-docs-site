@@ -59,6 +59,7 @@ See [Audio mixer](/desktop/audio/mixer) and [Voice cleanup](/desktop/audio/voice
 | | **File type** | **MP4** (crash-safe while recording, a normal MP4 after), **MOV** (for editors; ProRes needs it) or **MKV** (survives a crash; no markers). |
 | | **New file every** | **Never**, **15 min**, **30 min** or **60 min**: long shows in parts, without a gap. |
 | **Video** | **Encoder** | **H.264**, **HEVC**, **ProRes 422** or **x264** (software). Ones this computer can't use are greyed out. |
+| | **Hardware encoder** | Windows only. **Graphics card's own** (the default: NVENC, AMF or Intel Quick Sync) or **Media Foundation**. Applies to recordings, streams and the Editor's exports. |
 | | **Quality** | The bitrate, in steps of 2 Mbps. About 90 MB a minute at 12 Mbps. |
 | | **Resolution** | **Canvas**, **1080p**, **720p** or **480p**. Smaller than the canvas is scaled down. |
 | **Audio** | **Quality** | **128**, **192**, **256** or **320** kbps. |

@@ -60,7 +60,7 @@ exports can go elsewhere (**Settings › Editor › Folder**).
 With **Each track to its own file** on, each mixer track is also written as a WAV file beside the
 video, lined up to the sample. **Audio only** writes only the WAV files and the mix.
 
-**File › Add Existing Recordings…** brings video files from elsewhere into the Library. See
+**File › Add Existing Recordings…** brings video files from elsewhere into the Library. Which video, sound and picture files Lightair opens, and which it can't, is listed in [Supported video and sound formats](/desktop/reference/supported-formats). See
 [Record](/desktop/record-and-edit/record) and [Library](/desktop/record-and-edit/library).
 
 ## Studio takes (.lightair-take)
@@ -121,6 +121,7 @@ See [Effects](/desktop/build-your-show/effects).
 
 ## Related
 
+- [Supported video and sound formats](/desktop/reference/supported-formats)
 - [Settings](/desktop/reference/settings)
 - [Library](/desktop/record-and-edit/library)
 - [Workspace folder](/developers/formats/workspace)

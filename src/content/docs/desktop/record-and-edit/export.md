@@ -3,7 +3,7 @@ title: Export a video
 description: Export an Editor project to MP4 or another format, bring its sound to a loudness target, export every canvas at once, and follow exports in the Exports panel.
 inShort:
   - "Click **Export…** in the Editor's title bar, check the name and format, and click **Export**."
-  - "The default format is **MP4 · H.264**. ProRes, HEVC, WebM, GIF, PNG frames and sound-only files are there too."
+  - "The default format is **MP4 · H.264**. HEVC, AV1, ProRes (Mac), WebM, GIF, PNG frames, a lossless archive and sound-only files are there too."
   - "Set **Loudness** to **Streaming (−14 LUFS)** or **Podcast (−16 LUFS)** to bring the sound to that level."
   - "Finished exports land in the Library beside what they came from."
 where:
@@ -37,17 +37,20 @@ You can close the panel while it works and carry on editing: the title bar's but
 | **MP4 · H.264** | Plays and uploads anywhere. The default. |
 | **MP4 · H.264, high bitrate (YouTube)** | A high bitrate for YouTube's own encode. |
 | **MP4 · HEVC, smaller file** | About half the size of H.264 for the same look. |
-| **MOV · ProRes 422 HQ (for editing)** | Editing in another app. |
-| **MOV · DNxHR HQ (for editing)** | Avid and Resolve. |
+| **MP4 · AV1, smallest file (slower to make)** | The smallest file for the web and YouTube. Quickest on a graphics card that encodes AV1; otherwise made on the processor. |
+| **MOV · ProRes 422 HQ (for editing)** | Editing in another app. Not offered on Windows. |
 | **WebM · VP9 (for the web)** | The web. |
-| **MKV · lossless (archive)** | Every pixel kept; big files. |
-| **MOV · ProRes 4444 (transparent)** | Keeps transparency, for compositing. |
+| **MKV · lossless (archive)** | Every pixel kept (FFV1 video, FLAC sound); big files. |
+| **MOV · ProRes 4444 (transparent)** | Keeps transparency, for compositing. Not offered on Windows. |
 | **MOV · HEVC (transparent, Mac)** | Keeps transparency in a small file. Mac only. |
 | **WebM · VP9 (transparent)** | Keeps transparency, for browsers and overlays. |
 | **GIF (animated)** | No sound. |
 | **PNG frames** | Every frame as a PNG image, in a folder. |
 | **WAV (sound only)** | The sound alone, uncompressed. |
-| **MP3 (sound only)** | The sound alone, small. |
+| **FLAC (sound only)** | The sound alone, compressed without loss. |
+| **M4A · AAC (podcast, sound only)** | The sound alone, small. Podcast hosts take it. |
+
+Which formats a computer offers depends on it: ProRes is Mac only, HEVC needs an encoder in the graphics card on Windows, and AV1 is quicker with one. See [Supported video and sound formats](/desktop/reference/supported-formats).
 
 For the formats that keep transparency, **Background** chooses **Black** or **Transparent**: what
 no clip covers is see-through.
@@ -81,7 +84,7 @@ When the project has more than one canvas, **Canvas** chooses the one shown or *
 **Advanced** is folded, with a summary of what's in it. Unfold it for:
 
 - **File type**, **Video codec**, **Profile** and **Colour**.
-- **Encoder**: **Hardware (faster)** or **Software (smaller files)**, where both exist.
+- **Encoder**: **Hardware (faster)** or **Software (smaller files)**, where both exist. On Windows the hardware encoder is the graphics card's own (NVENC, AMF or Intel Quick Sync) unless **Settings › Recording › Video › Hardware encoder** says **Media Foundation**.
 - **By quality** or **Fixed bitrate**, with the bitrate in Mbps.
 - **Audio**: the codec and its bitrate, **Stereo** or **Mono**, or **No sound**.
 - **Subtitles**, when the canvas has captions: see
@@ -119,6 +122,7 @@ See [editor.export.start](/developers/remote-api/editor.export.start).
 
 ## Related
 
+- [Supported video and sound formats](/desktop/reference/supported-formats)
 - [Editor basics](/desktop/record-and-edit/editor-basics)
 - [Captions and transcript](/desktop/record-and-edit/captions-and-transcript)
 - [The Library](/desktop/record-and-edit/library)

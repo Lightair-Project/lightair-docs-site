@@ -22,14 +22,16 @@ canvas. Their settings are in the **Inspector** when the object is selected.
 ## Image
 
 Choose **Media › Image** (or **Object › Add Image…**) and pick a file. The object is named after
-the file. PNG, JPEG, GIF, WebP, BMP, TGA and HEIC files can be dragged in.
+the file. PNG, JPEG, GIF, WebP, BMP, TGA, TIFF, HEIC and AVIF files can be dragged in.
 
 To use another file later, click **Replace…** in the Inspector's **Source** section.
 
 ## Video
 
 Choose **Media › Video** (or **Object › Add Video…**) and pick a file. MP4, MOV, M4V, MKV, WebM and
-AVI files can be dragged in.
+MPEG transport stream files can be dragged in, and so can a link to a file or an HLS stream
+(**Input**). AVI, Windows Media and Flash video files can't be read; see
+[Supported video and sound formats](/desktop/reference/supported-formats).
 
 A new video starts from the beginning each time its scene goes on air, and loops. The
 Inspector's **Media** section shows the file, a progress bar with the time and length, and:
@@ -40,7 +42,7 @@ Inspector's **Media** section shows the file, a progress bar with the time and l
   showing which one ("2/5 · intro.mp4"). Skip back and forward with the arrows, turn on shuffle,
   or remove a file with its **×**.
 
-If a file can't be played, the section says **Couldn't play this file**.
+If a file can't be played, the section says **Couldn't play this file**. The layer gets a warning sign, and the editing canvas draws a dashed outline marked **Can't read** with the file's name (the program output and your streams show nothing). The Inspector's file field says why and what to do, for example **AVI files can't be read.**
 
 ## Text
 

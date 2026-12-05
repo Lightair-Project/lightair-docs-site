@@ -63,6 +63,7 @@ The phone shows **No computers found yet**, or pairing fails.
 ## Lightair Editor
 
 - **A clip is marked Missing.** Its file isn't on the device. It's left out of the picture and the sound until it's back.
+- **A WebM or MKV clip is black on iPhone or iPad.** Its video is VP9, which plays from iOS 26.2. Convert it to H.264 first, or use a newer iOS. See [Formats on iPhone, iPad and Android](/mobile/editor/supported-formats).
 - **There isn't room for an export.** The sheet says how much it needs. Free some space, or choose **Smaller file**.
 - **The export paused.** On iPhone and iPad, it carries on when you come back to the app.
 - **The export is the proxies' size.** Tap **Bring the originals over** before you export.

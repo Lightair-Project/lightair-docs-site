@@ -136,8 +136,9 @@ helper may have an `entry`. See [Native helpers](/developers/extend/helpers).
 | `helper` | Native | A helper program, run in a sandbox. See [Native helpers](/developers/extend/helpers). |
 
 Pictures are `png`, `jpg`, `jpeg`, `gif`, `webp`, `bmp`, `tga` and `heic`; video is `mp4`,
-`mov`, `m4v`, `mkv`, `webm` and `avi`; sound is `mp3`, `wav`, `m4a`, `aac`, `flac`, `ogg` and
-`aiff`.
+`mov`, `m4v`, `mkv` and `webm`; sound is `mp3`, `wav`, `m4a`, `aac`, `flac`, `ogg` and
+`aiff`. Lightair doesn't read AVI, Windows Media, Flash video or MPEG program stream files; see
+[Supported video and sound formats](/desktop/reference/supported-formats).
 
 The manifest also accepts `look`, `transition`, `effect-preset`, `theme`, `font`,
 `shader-effect`, `shader-transition`, `shader-source`, `wasm-effect` and `wasm-source`. Lightair

@@ -55,7 +55,8 @@ lightair-model = { path = "../lightair-core/crates/lightair-model" }
 |---|---|
 | `lightair-engine` | The live engine: projects, the program clock, frame rings, the scene renderer on the GPU, the audio mix, encoders, outputs, recording and clips. |
 | `lightair-capture` | Captures of displays, windows and apps, cameras and capture cards, and the sound the computer or one app plays, handed to the engine without copying. macOS and Windows. |
-| `lightair-encode` | Encoders and recording files: VideoToolbox (H.264, HEVC, ProRes) and AudioToolbox (AAC, Opus) on Apple platforms, Media Foundation (H.264, HEVC, AAC) on Windows, and crash-safe MP4, MOV and Matroska files. Software H.264 is behind the `openh264` feature. |
+| `lightair-media` | Reading media: MP4/MOV, Matroska/WebM, Ogg, MPEG-TS, HTTP(S) and HLS and audio-file readers; VideoToolbox and AudioToolbox decoders on Apple platforms, Direct3D 11 video decoding of its own on Windows, software decoders where a platform has none; a reader with exact seeking, caching and pacing that hands out pictures without copying. |
+| `lightair-encode` | Encoders and recording files: VideoToolbox (H.264, HEVC, ProRes) and AudioToolbox (AAC, Opus) on Apple platforms; on Windows NVENC, AMF and oneVPL driven directly with Media Foundation as the fallback; software VP9, AV1, FFV1 and GIF; and crash-safe MP4, MOV and Matroska/WebM files. Software H.264 is behind the `openh264` feature. |
 | `lightair-feed` | Sending encoded picture and sound: RTMP and RTMPS, SRT, SRTLA bonding over several networks, MPEG-TS, reconnects and the send queue. |
 | `lightair-audio` | The real-time audio engine: tracks, buses, mixes, effects and meters. |
 | `lightair-isolate` | Voice isolation: a 48 kHz neural voice isolator, as a real-time stream and an offline renderer, on Metal. Apple platforms only; the model's weights are downloaded, pinned by SHA-256, not bundled. |

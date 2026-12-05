@@ -20,7 +20,7 @@ Lightair Editor opens on the **Library**: your projects, and recordings you can 
 1. Tap **New project**.
 2. Under **Footage**, pick where it comes from:
    - **Photos**: the system's picker opens, and Lightair Editor sees only the clips you pick. On Android this is your gallery.
-   - **Files**: videos, pictures and sounds from the Files app (or your files on Android).
+   - **Files**: videos, pictures and sounds from the Files app (or your files on Android). MKV and WebM videos are picked here. See [Formats on iPhone, iPad and Android](/mobile/editor/supported-formats).
    - **Camera**: film something now. iPhone and iPad only.
 3. Pick more if you like. The sheet shows how many clips and how long they are together; take one out with its button.
 4. Under **Shape**, choose **9:16** (vertical), **16:9** (wide), **1:1** (square) or **4:5** (tall). A phone starts on 9:16, a tablet on 16:9. You can change it later.
