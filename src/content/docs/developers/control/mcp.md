@@ -259,6 +259,16 @@ Every resource is JSON. Updates for `lightair://chat` and `lightair://issues`, a
 | `cut_a_highlight` | `item` (default: the latest recording), `moment` (required) | Make a short Editor project of one moment with a title, exported at streaming loudness |
 | `make_vertical` | | Add a vertical canvas copied from the shown one, check the pictures fit, and export every canvas |
 
+## Agent skill
+
+Lightair ships a skill for agents that read [Agent Skills](https://agentskills.io) (Claude Code, Claude Desktop and others). It covers how Lightair is put together, the order to work in (look, change, look again), which actions to leave to the person, the colour order, and recipes for common scenes, the Editor and automations. Each copy of Lightair has the one that matches its tools, in `Lightair.app/Contents/Resources/skills/lightair` on a Mac and in `skills\lightair` beside `lightair.exe` on Windows.
+
+For Claude Code, copy it into your skills folder (and copy it again after updating Lightair):
+
+```sh
+cp -R "/Applications/Lightair.app/Contents/Resources/skills/lightair" ~/.claude/skills/
+```
+
 ## Related
 
 - [Connect to the Remote API](/developers/control/connect)
