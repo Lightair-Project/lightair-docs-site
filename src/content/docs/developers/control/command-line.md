@@ -103,6 +103,11 @@ What it adds to the HTTP server:
 
 Everything else, the tools, resources, prompts and confirmations, is in [MCP server](/developers/control/mcp).
 
+## Render without a window
+
+`lightair render` renders an Editor project or a composition to a file without opening Lightair's
+window. See [The `lightair render` command](/desktop/reference/render-command).
+
 ## Related
 
 - [Connect to the Remote API](/developers/control/connect)

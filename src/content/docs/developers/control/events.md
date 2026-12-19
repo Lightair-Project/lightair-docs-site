@@ -78,6 +78,7 @@ A destination (`kind: stream`) also has `dropped` (`{network, encoder}`: frames 
 |---|---|---|
 | `editor.changed` | The Editor's open project changed | `project`, `canvas`, `revision`, `read_only` |
 | `editor.export` | While an export runs, and when it ends | `running`, `progress` (0 to 1, to two decimals, or null), `last` (`{file}` or `{error}`), `finished` (the files made) |
+| `editor.compositions` | A composition is added, its folder is saved and read again, or its copy for phones is baked | `media` |
 
 ## The connection
 

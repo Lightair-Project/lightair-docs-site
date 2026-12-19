@@ -6466,7 +6466,7 @@
   {
     "id": "editor.export.start",
     "group": "Editor",
-    "summary": "Exports the canvas shown, or every canvas, with a preset, loudness target and subtitles.",
+    "summary": "Exports the canvas shown, or every canvas, with a preset, loudness target and subtitles; or one file per row of variable values.",
     "params": [
       {
         "name": "preset",
@@ -6497,6 +6497,12 @@
         "type": "string",
         "required": false,
         "description": "Where to save."
+      },
+      {
+        "name": "batch",
+        "type": "{ rows: object[], name: string } | { file: string, name: string }",
+        "required": false,
+        "description": "One file per row of values for the project's variables: `rows`, or `file` (a CSV whose header names the variables, or a JSON array of objects); `name` is the file-name pattern, `{{variable}}` filled from each row. A row that fails is reported and the rest go on."
       },
       {
         "name": "canvas",
@@ -6576,6 +6582,12 @@
         "type": "string[]",
         "required": false,
         "description": "Files exported."
+      },
+      {
+        "name": "files",
+        "type": "{ row: number, file?: string, error?: string }[]",
+        "required": false,
+        "description": "With a batch: each row's file, or why it failed."
       }
     ],
     "events": [],
@@ -8757,6 +8769,643 @@
     "mcp": "editor_zooms (action: show)",
     "related": [
       "editor.zooms.list"
+    ]
+  },
+  {
+    "id": "editor.snapshot",
+    "group": "Editor",
+    "summary": "Gives a picture of a canvas, or of one clip alone, at a time on its timeline, as a PNG.",
+    "details": "Everything is drawn as an export would draw it, web compositions included. Nothing moves: the playhead stays where it is. With `clip`, only that clip is drawn, on a transparent background.",
+    "params": [
+      {
+        "name": "at_ms",
+        "type": "number",
+        "required": false,
+        "description": "A time on the canvas's timeline. Default: the playhead."
+      },
+      {
+        "name": "clip",
+        "type": "string",
+        "required": false,
+        "description": "Only this clip (its id from editor.timeline.get)."
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "required": false,
+        "description": "The picture's width in pixels. Default 960; the height keeps the canvas's shape."
+      },
+      {
+        "name": "canvas",
+        "type": "string",
+        "required": false,
+        "description": "A canvas's id or name, shown first. Default: the canvas shown."
+      }
+    ],
+    "result": [
+      {
+        "name": "png",
+        "type": "string",
+        "required": false,
+        "description": "The picture, a PNG in base64."
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "required": false,
+        "description": "Its width."
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "required": false,
+        "description": "Its height."
+      },
+      {
+        "name": "at_ms",
+        "type": "number",
+        "required": false,
+        "description": "The time drawn."
+      }
+    ],
+    "errors": "Not found (-32004) for an unknown canvas or clip.",
+    "events": [],
+    "permission": "project.read",
+    "onAir": false,
+    "mcp": "editor_snapshot",
+    "example": {
+      "params": "{ \"at_ms\": 2500, \"width\": 640 }",
+      "result": "{ \"png\": \"iVBORw0KGgo…\", \"width\": 640, \"height\": 360, \"at_ms\": 2500 }"
+    },
+    "related": [
+      "editor.timeline.get",
+      "editor.export.still"
+    ]
+  },
+  {
+    "id": "editor.compositions.list",
+    "group": "Editor",
+    "summary": "Lists the open project's web compositions: their folders, sizes, lengths, variables and lint problems.",
+    "params": [
+      {
+        "name": "canvas",
+        "type": "string",
+        "required": false,
+        "description": "A canvas's id or name, shown first. Default: the canvas shown."
+      }
+    ],
+    "result": [
+      {
+        "name": "[]",
+        "type": "{ media: string, name: string, path: string, size: [number, number], fps: number, duration_ms: number, variables: object[], problems: number, baked: boolean }[]",
+        "required": false,
+        "description": "Each composition: its media id, name, folder, size, frame rate, length, declared variables, how many lint problems it has, and whether its baked copy for phones is current."
+      }
+    ],
+    "events": [
+      "editor.compositions"
+    ],
+    "permission": "project.read",
+    "onAir": false,
+    "mcp": "editor_compositions (action: list)",
+    "related": [
+      "editor.compositions.new",
+      "editor.compositions.lint"
+    ]
+  },
+  {
+    "id": "editor.compositions.new",
+    "group": "Editor",
+    "summary": "Adds a web composition to the project and a clip of it to the timeline: from a block, an empty starter, or a folder that already exists.",
+    "details": "A block or the starter is copied into the project's media; the answer's `path` is the folder to edit. Saved files are picked up by themselves. One undo step.",
+    "params": [
+      {
+        "name": "block",
+        "type": "string",
+        "required": false,
+        "description": "A block's id from editor.blocks.list. Default: an empty starter."
+      },
+      {
+        "name": "path",
+        "type": "string",
+        "required": false,
+        "description": "An existing composition folder or index.html to add instead."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "Its name."
+      },
+      {
+        "name": "at_ms",
+        "type": "number",
+        "required": false,
+        "description": "Where the clip starts. Default: the playhead."
+      },
+      {
+        "name": "track",
+        "type": "number",
+        "required": false,
+        "description": "A track's index."
+      },
+      {
+        "name": "canvas",
+        "type": "string",
+        "required": false,
+        "description": "A canvas's id or name, shown first. Default: the canvas shown."
+      }
+    ],
+    "result": [
+      {
+        "name": "media",
+        "type": "string",
+        "required": false,
+        "description": "The composition's media id."
+      },
+      {
+        "name": "clip",
+        "type": "string",
+        "required": false,
+        "description": "The new clip's id."
+      },
+      {
+        "name": "path",
+        "type": "string",
+        "required": false,
+        "description": "The composition's folder."
+      }
+    ],
+    "errors": "Not found (-32004) for an unknown block or path. Invalid params (-32602) when the folder has no index.html.",
+    "events": [
+      "editor.changed",
+      "editor.compositions"
+    ],
+    "permission": "project.write",
+    "onAir": false,
+    "mcp": "editor_compositions (action: new)",
+    "related": [
+      "editor.blocks.list",
+      "editor.compositions.lint",
+      "editor.snapshot"
+    ]
+  },
+  {
+    "id": "editor.compositions.lint",
+    "group": "Editor",
+    "summary": "Checks a composition's HTML and lists its problems, each with its rule, line and element.",
+    "details": "The rules: missing ids, unknown or cyclic relative starts, a GSAP timeline that isn't paused, `Date.now`, `Math.random` or timers used for motion, remote assets, attribute values out of range, and variables bound but not declared.",
+    "params": [
+      {
+        "name": "media",
+        "type": "string",
+        "required": false,
+        "description": "A composition's media id."
+      },
+      {
+        "name": "path",
+        "type": "string",
+        "required": false,
+        "description": "Or any composition folder or index.html on this computer."
+      }
+    ],
+    "result": [
+      {
+        "name": "problems",
+        "type": "{ severity: \"error\" | \"warning\", rule: string, message: string, line: number, element: string | null }[]",
+        "required": false,
+        "description": "What's wrong, in the file's order."
+      }
+    ],
+    "errors": "Not found (-32004) for an unknown media or path.",
+    "events": [],
+    "permission": "project.read",
+    "onAir": false,
+    "mcp": "editor_compositions (action: lint)",
+    "related": [
+      "editor.compositions.check"
+    ]
+  },
+  {
+    "id": "editor.compositions.check",
+    "group": "Editor",
+    "summary": "Renders frames of a composition twice, in different orders and fresh pages, and says whether they're identical.",
+    "details": "Frames that differ mean something on the page isn't driven by the timeline: the clock, unseeded randomness, timers or an animation that plays by itself.",
+    "params": [
+      {
+        "name": "media",
+        "type": "string",
+        "required": true,
+        "description": "A composition's media id."
+      },
+      {
+        "name": "frames",
+        "type": "number",
+        "required": false,
+        "description": "How many frames to compare. Default 12."
+      }
+    ],
+    "result": [
+      {
+        "name": "identical",
+        "type": "boolean",
+        "required": false,
+        "description": "Whether every frame matched."
+      },
+      {
+        "name": "frames",
+        "type": "number",
+        "required": false,
+        "description": "How many were compared."
+      },
+      {
+        "name": "differing",
+        "type": "number[]",
+        "required": false,
+        "description": "The times, in seconds of the composition, that differed."
+      }
+    ],
+    "errors": "Not found (-32004) for an unknown media.",
+    "events": [],
+    "permission": "project.read",
+    "onAir": false,
+    "mcp": "editor_compositions (action: check)",
+    "related": [
+      "editor.compositions.lint"
+    ]
+  },
+  {
+    "id": "editor.compositions.reload",
+    "group": "Editor",
+    "summary": "Reads a composition's folder again now: its size, length, variables and sound.",
+    "params": [
+      {
+        "name": "media",
+        "type": "string",
+        "required": true,
+        "description": "A composition's media id."
+      }
+    ],
+    "result": [],
+    "errors": "Not found (-32004) for an unknown media.",
+    "events": [
+      "editor.changed",
+      "editor.compositions"
+    ],
+    "permission": "project.write",
+    "onAir": false,
+    "mcp": "editor_compositions (action: reload)",
+    "related": [
+      "editor.compositions.list"
+    ]
+  },
+  {
+    "id": "editor.compositions.set",
+    "group": "Editor",
+    "summary": "Sets a composition clip's own values for its variables.",
+    "details": "Each clip keeps its own values, so one composition can be used several times with different words. One undo step.",
+    "params": [
+      {
+        "name": "clip",
+        "type": "string",
+        "required": true,
+        "description": "A composition clip's id."
+      },
+      {
+        "name": "values",
+        "type": "object",
+        "required": true,
+        "description": "`{ name: value }` for the composition's variables."
+      }
+    ],
+    "result": [],
+    "errors": "Not found (-32004) for an unknown clip. Invalid params (-32602) for a variable the composition doesn't declare.",
+    "events": [
+      "editor.changed"
+    ],
+    "permission": "project.write",
+    "onAir": false,
+    "mcp": "editor_compositions (action: set)",
+    "example": {
+      "params": "{ \"clip\": \"c12\", \"values\": { \"name\": \"Grace Hopper\" } }",
+      "result": "{}"
+    },
+    "related": [
+      "editor.variables.bind"
+    ]
+  },
+  {
+    "id": "editor.blocks.list",
+    "group": "Editor",
+    "summary": "Lists the blocks that come with Lightair: ready-made compositions such as lower thirds, titles, callouts and charts.",
+    "params": [
+      {
+        "name": "kind",
+        "type": "string",
+        "required": false,
+        "description": "Only blocks of this kind."
+      },
+      {
+        "name": "query",
+        "type": "string",
+        "required": false,
+        "description": "Words to look for in names and tags."
+      }
+    ],
+    "result": [
+      {
+        "name": "[]",
+        "type": "{ id: string, name: string, kind: string, tags: string[], duration_s: number, size: [number, number] }[]",
+        "required": false,
+        "description": "Each block."
+      }
+    ],
+    "events": [],
+    "permission": "project.read",
+    "onAir": false,
+    "mcp": "editor_blocks",
+    "related": [
+      "editor.compositions.new"
+    ]
+  },
+  {
+    "id": "editor.variables.list",
+    "group": "Editor",
+    "summary": "Lists the open project's variables, their values now and the clips that use them.",
+    "params": [],
+    "result": [
+      {
+        "name": "[]",
+        "type": "{ name: string, label: string, kind: string, default: any, value: any, choices: string[], used_by: string[] }[]",
+        "required": false,
+        "description": "Each variable; `used_by` holds clip ids."
+      }
+    ],
+    "events": [
+      "editor.changed"
+    ],
+    "permission": "project.read",
+    "onAir": false,
+    "mcp": "editor_variables (action: list)",
+    "related": [
+      "editor.variables.declare",
+      "editor.variables.bind"
+    ]
+  },
+  {
+    "id": "editor.variables.declare",
+    "group": "Editor",
+    "summary": "Adds a project variable, or changes one with the same name.",
+    "params": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true,
+        "description": "Its name: letters, digits and `_`."
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "required": true,
+        "description": "`text`, `number`, `colour`, `media`, `toggle` or `choice`."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "description": "What the Variables panel calls it."
+      },
+      {
+        "name": "default",
+        "type": "any",
+        "required": false,
+        "description": "Its value when none is given."
+      },
+      {
+        "name": "choices",
+        "type": "string[]",
+        "required": false,
+        "description": "A choice's options."
+      }
+    ],
+    "result": [],
+    "events": [
+      "editor.changed"
+    ],
+    "permission": "project.write",
+    "onAir": false,
+    "mcp": "editor_variables (action: declare)",
+    "related": [
+      "editor.variables.set"
+    ]
+  },
+  {
+    "id": "editor.variables.set",
+    "group": "Editor",
+    "summary": "Sets the values the project shows now; the canvas is drawn again with them.",
+    "params": [
+      {
+        "name": "values",
+        "type": "object",
+        "required": true,
+        "description": "`{ name: value }`."
+      }
+    ],
+    "result": [],
+    "errors": "Not found (-32004) for an unknown variable.",
+    "events": [
+      "editor.changed"
+    ],
+    "permission": "project.write",
+    "onAir": false,
+    "mcp": "editor_variables (action: set)",
+    "related": [
+      "editor.variables.list"
+    ]
+  },
+  {
+    "id": "editor.variables.bind",
+    "group": "Editor",
+    "summary": "Ties a clip's property to a project variable, or unties it.",
+    "details": "Properties: `text` (a text clip's words), `text.color`, `text.size`, `shape.fill`, `media` (swaps the clip's medium), `x`, `y`, `scale`, `rotation`, `opacity`, `fx.<effect id>.<setting>`, and `values.<name>` (a composition clip's own variable). A text clip's words may also hold `{{ name }}`, filled without a binding.",
+    "params": [
+      {
+        "name": "clip",
+        "type": "string",
+        "required": true,
+        "description": "A clip's id."
+      },
+      {
+        "name": "property",
+        "type": "string",
+        "required": true,
+        "description": "The property's path."
+      },
+      {
+        "name": "variable",
+        "type": "string | null",
+        "required": true,
+        "description": "A variable's name, or null to unbind."
+      }
+    ],
+    "result": [],
+    "errors": "Not found (-32004) for an unknown clip or variable. Invalid params (-32602) for a property the clip doesn't have.",
+    "events": [
+      "editor.changed"
+    ],
+    "permission": "project.write",
+    "onAir": false,
+    "mcp": "editor_variables (action: bind)",
+    "example": {
+      "params": "{ \"clip\": \"c4\", \"property\": \"text\", \"variable\": \"title\" }",
+      "result": "{}"
+    },
+    "related": [
+      "editor.variables.declare"
+    ]
+  },
+  {
+    "id": "editor.variables.delete",
+    "group": "Editor",
+    "summary": "Removes a project variable and every binding to it.",
+    "params": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true,
+        "description": "The variable's name."
+      }
+    ],
+    "result": [],
+    "errors": "Not found (-32004) for an unknown variable.",
+    "events": [
+      "editor.changed"
+    ],
+    "permission": "project.write",
+    "onAir": false,
+    "mcp": "editor_variables (action: delete)",
+    "related": [
+      "editor.variables.list"
+    ]
+  },
+  {
+    "id": "editor.templates.list",
+    "group": "Editor",
+    "summary": "Lists the templates in My templates.",
+    "params": [],
+    "result": [
+      {
+        "name": "[]",
+        "type": "{ name: string, canvases: number, variables: string[] }[]",
+        "required": false,
+        "description": "Each template."
+      }
+    ],
+    "events": [],
+    "permission": "project.read",
+    "onAir": false,
+    "mcp": "editor_templates (action: list)",
+    "related": [
+      "editor.templates.new",
+      "editor.templates.save"
+    ]
+  },
+  {
+    "id": "editor.templates.save",
+    "group": "Editor",
+    "summary": "Saves the open project as a template.",
+    "params": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true,
+        "description": "The template's name."
+      }
+    ],
+    "result": [],
+    "events": [],
+    "permission": "project.write",
+    "onAir": false,
+    "mcp": "editor_templates (action: save)",
+    "related": [
+      "editor.templates.new"
+    ]
+  },
+  {
+    "id": "editor.templates.new",
+    "group": "Editor",
+    "summary": "Makes a new project from a template and opens it.",
+    "params": [
+      {
+        "name": "template",
+        "type": "string",
+        "required": true,
+        "description": "A template's name or id."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "The new project's name."
+      }
+    ],
+    "result": [],
+    "errors": "Not found (-32004) for an unknown template.",
+    "events": [
+      "editor.changed"
+    ],
+    "permission": "project.write",
+    "onAir": false,
+    "mcp": "editor_templates (action: new)",
+    "related": [
+      "editor.templates.list"
+    ]
+  },
+  {
+    "id": "editor.export.still",
+    "group": "Editor",
+    "summary": "Writes one frame of a canvas as a PNG or JPEG file.",
+    "params": [
+      {
+        "name": "at_ms",
+        "type": "number",
+        "required": true,
+        "description": "The frame's time on the timeline."
+      },
+      {
+        "name": "path",
+        "type": "string",
+        "required": false,
+        "description": "The file to write. Default: a file in the exports folder."
+      },
+      {
+        "name": "format",
+        "type": "string",
+        "required": false,
+        "description": "`png` or `jpeg`. Default `png`."
+      },
+      {
+        "name": "canvas",
+        "type": "string",
+        "required": false,
+        "description": "A canvas's id or name, shown first. Default: the canvas shown."
+      }
+    ],
+    "result": [
+      {
+        "name": "path",
+        "type": "string",
+        "required": false,
+        "description": "The file written."
+      }
+    ],
+    "events": [],
+    "permission": "project.write",
+    "onAir": false,
+    "mcp": "editor_export (action: still)",
+    "related": [
+      "editor.snapshot",
+      "editor.export.start"
     ]
   },
   {

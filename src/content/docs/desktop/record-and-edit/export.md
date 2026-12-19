@@ -120,6 +120,11 @@ lightair call editor.export.status
 
 See [editor.export.start](/developers/remote-api/editor.export.start).
 
+## Export one video per row
+
+The **Batch** tab of **Export…** exports one video for each row of a CSV or JSON file, filling the
+project's variables from it. See [Variables, templates and batch export](/desktop/record-and-edit/variables-and-batch).
+
 ## Related
 
 - [Supported video and sound formats](/desktop/reference/supported-formats)

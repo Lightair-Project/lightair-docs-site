@@ -5,7 +5,7 @@ inShort:
   - "Run `lightair mcp` as a stdio server, or connect to `http://127.0.0.1:4455/mcp` with `Authorization: Bearer <password>`."
   - "Every change an agent makes can be undone, and Undo names it \"MCP\"."
   - "Going live, ending the stream, switching scenes while live and other on-air actions ask the person first."
-  - "80 tools, 7 resources an agent can read and watch, and 5 prompts."
+  - "85 tools, 8 resources an agent can read and watch, and 5 prompts."
 where:
   - "Lightair › Settings… › Remote API › Connect"
 sidebar:
@@ -92,7 +92,7 @@ How it's asked depends on the client:
 - **`POST /mcp`** answers with JSON, or with a stream of server-sent events when Lightair must ask the person first. A batch is answered as a batch, without questions. Notifications and the client's answers get 202 with no body.
 - **`GET /mcp`** with a session is its stream of `notifications/resources/updated`, with a `: ping` comment every 15 seconds when there's nothing to say. A new `GET` for the same session ends the older stream.
 - **Instructions:** `initialize` gives the agent a short primer: what scenes, objects, sources and tracks are, that the program is what's on air, to start with `get_state` and look with `screenshot`, that names or ids both work, that positions are canvas pixels, and that on-air actions ask first.
-- **Results:** a tool's answer is its method's JSON as text and, when it's an object, as `structuredContent` too. `screenshot` answers with a PNG image and its size; `scene_thumbnails` with one image per scene.
+- **Results:** a tool's answer is its method's JSON as text and, when it's an object, as `structuredContent` too. `screenshot` answers with a PNG image and its size; `editor_snapshot` with a PNG of the Editor's canvas and its time and size; `scene_thumbnails` with one image per scene.
 - **Errors:** a failed tool is a result with `isError: true` and Lightair's message. See [Errors](/developers/control/errors#mcp).
 - **Names:** scenes, objects, sources and tracks can be given by id or by name. An object's scene defaults to the scene being edited.
 - **Annotations:** every tool has a `title`, `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint` (it reaches a platform or a catalog).
@@ -229,7 +229,12 @@ Some things stay with the person. Installing a package that asks for permissions
 | `editor_text` | | Adds a text clip | [editor.text.add](/developers/remote-api/editor.text.add) |
 | `editor_captions` | | Makes captions from speech, or adds given lines | `make`, `add` |
 | `editor_markers` | | The canvas's markers | `list`, `add`, `remove` |
-| `editor_export` | | Exports a canvas, or every canvas, into the Library | `start`, `status`, `cancel` |
+| `editor_export` | | Exports a canvas, or every canvas, into the Library; one file per row of variable values with `batch`; one frame as a picture with `still` | `start`, `status`, `cancel`, `still` |
+| `editor_snapshot` | Read-only | A PNG of the canvas, or of one clip alone, at a time on the timeline | [editor.snapshot](/developers/remote-api/editor.snapshot) |
+| `editor_compositions` | | Web compositions: list, add from a block or a folder, lint, check that frames are identical, reload, set a clip's values | `list`, `new`, `lint`, `check`, `reload`, `set` |
+| `editor_blocks` | Read-only | The blocks that come with Lightair | [editor.blocks.list](/developers/remote-api/editor.blocks.list) |
+| `editor_variables` | | The project's variables: list, declare, set, bind to a clip's property, delete | `list`, `declare`, `set`, `bind`, `delete` |
+| `editor_templates` | | Templates: list, save the open project as one, make a project from one | `list`, `save`, `new` |
 | `editor_command` | | Runs one of the Editor's commands, or lists them | `run`, `list` |
 | `editor_undo` | | Undo and redo in the Editor | `undo`, `redo` |
 
@@ -246,6 +251,7 @@ An agent can read these with `resources/read`. With a session it can subscribe t
 | `lightair://stats` | As [stats.get](/developers/remote-api/stats.get) | Every 5 seconds |
 | `lightair://editor/timeline` | The Editor's shown canvas, as [editor.timeline.get](/developers/remote-api/editor.timeline.get) | The open project changes |
 | `lightair://editor/export` | The Editor's export, as [editor.export.status](/developers/remote-api/editor.export.status) | While an export runs, and when it ends |
+| `lightair://editor/compositions` | The open project's compositions, as [editor.compositions.list](/developers/remote-api/editor.compositions.list) | The project changes, or a composition is saved, reloaded or baked |
 
 Every resource is JSON. Updates for `lightair://chat` and `lightair://issues`, and the once-a-second updates of `lightair://outputs`, come from events Lightair sends only while a Lightair Live device is connected (see [Events](/developers/control/events#sent-while-a-lightair-live-device-is-connected)). Reading them always gives what's there now.
 
@@ -261,7 +267,7 @@ Every resource is JSON. Updates for `lightair://chat` and `lightair://issues`, a
 
 ## Agent skill
 
-Lightair ships a skill for agents that read [Agent Skills](https://agentskills.io) (Claude Code, Claude Desktop and others). It covers how Lightair is put together, the order to work in (look, change, look again), which actions to leave to the person, the colour order, and recipes for common scenes, the Editor and automations. Each copy of Lightair has the one that matches its tools, in `Lightair.app/Contents/Resources/skills/lightair` on a Mac and in `skills\lightair` beside `lightair.exe` on Windows.
+Lightair ships a skill for agents that read [Agent Skills](https://agentskills.io) (Claude Code, Claude Desktop and others). It covers how Lightair is put together, the order to work in (look, change, look again), which actions to leave to the person, the colour order, and recipes for common scenes, the Editor and automations. Its compositions section teaches an agent the [composition format](/developers/formats/compositions), its time rules, and the loop of writing, linting, looking with `editor_snapshot` and checking. Each copy of Lightair has the one that matches its tools, in `Lightair.app/Contents/Resources/skills/lightair` on a Mac and in `skills\lightair` beside `lightair.exe` on Windows.
 
 For Claude Code, copy it into your skills folder (and copy it again after updating Lightair):
 
