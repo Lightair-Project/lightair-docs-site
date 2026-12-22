@@ -9,7 +9,8 @@ export const onRequest = defineRouteMiddleware((context) => {
     for (const key of ["href", "content"] as const) {
       const value = tag.attrs?.[key];
       if (typeof value === "string" && value.startsWith("https://docs.lightair.app/") && value.endsWith(".html")) {
-        tag.attrs![key] = value.slice(0, -".html".length);
+        // The home page is "/", not "/index", which redirects there.
+        tag.attrs![key] = value.slice(0, -".html".length).replace(/^(https:\/\/docs\.lightair\.app\/)index$/, "$1");
       }
     }
   }
