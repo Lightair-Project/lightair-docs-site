@@ -89,9 +89,6 @@ scene**.
 Select a scene with no object selected and the **Inspector** shows:
 
 - How many objects it has, and the canvas's size and frame rate.
-- **Screen zoom & pointer**: for scenes with a screen capture, live zooms that follow your
-  clicks, and a larger, smoothed pointer. See
-  [Captures](/desktop/build-your-show/captures#screen-zoom-and-pointer).
 - **Transition**: how switching to this scene looks on air. **All scenes** sets the default for
   every switch; **This scene** gives this scene its own. See
   [Transitions](/desktop/build-your-show/transitions).

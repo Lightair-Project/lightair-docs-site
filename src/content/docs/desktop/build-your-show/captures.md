@@ -71,11 +71,12 @@ game without a window to pick: **Any full-screen application**, or a game you ch
 On a Mac, screen captures need the Screen Recording permission. See
 [Permissions](/desktop/get-started/permissions).
 
-### Screen zoom and pointer
+### Zoom and clicks
 
-A scene can zoom into its screen capture where you click, live, and draw a larger, smoothed
-pointer with click effects. Select the scene (with no object selected) and turn on **Screen zoom
-& pointer** in its Inspector. It applies to every screen capture in that scene.
+A screen can zoom in where you click, live, and show a larger, smoothed pointer with click
+effects. Select the screen and turn on **Zoom and clicks** in its Inspector. It's kept for that
+screen in that scene: the same screen can look different in another scene, and with two screens
+in a scene, a click zooms the one it landed on.
 
 | Setting | Choices |
 |---|---|
@@ -84,9 +85,11 @@ pointer with click effects. Select the scene (with no object selected) and turn 
 | **Stays in** | How long a click zoom stays in, 0.5 to 8 seconds |
 | **Typing** | Typing into a text field zooms in too, at its caret |
 | **Motion** | **Focused**, **Balanced** or **Smooth** |
-| **Badge** | While viewers see the zoom, a badge by your pointer says so. Only you see it |
+| **Cameras that shrink** | Tick a camera of the scene and it gets smaller, towards its nearest corner, while the screen is zoomed in. **Shrink to** sets how small |
 | **Pointer** | **As captured**, **Drawn** (Lightair draws it as a **Pointer**, **Dot** or **Ring**, with size, smoothing, hiding when still, tilt while moving and colour), or **Hidden** |
-| **Clicks** | **None**, **Circle** or **Ripple** |
+| **Clicks** | **None**, **Circle** or **Ripple**, and a **Sound** when a raw take plays |
+| **Keys** | Shows the keys you press over the screen: shortcuts or all keys, their style, place and size |
+| **Badge by your pointer** | While viewers see the zoom, a badge by your pointer says so. Only you see it |
 
 On a Mac, following clicks needs the Input Monitoring permission, and zooming only when you type
 into a text field needs Accessibility. The section links to each with **Allow in Settings…**.
