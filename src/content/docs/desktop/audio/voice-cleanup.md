@@ -57,8 +57,8 @@ Noise suppression removes fans, hum, keyboards and room noise with a neural netw
 
 | Model | How it works | Delay | Where |
 |---|---|---|---|
-| **Light** | A small network on the CPU. Removes steady noise. | 10 ms | Mac and Windows |
-| **Voice isolation** | A larger network on the graphics processor. Keeps only the voice in front of the microphone: music, other people and the room's echo go too. | About 93 ms | Mac only |
+| **Light** | RNNoise, a small network on the CPU. Removes steady noise. | 10 ms | Mac and Windows |
+| **Voice isolation** | Inworld Voice Isolator, a larger network on the graphics processor. Keeps only the voice in front of the microphone: music, other people and the room's echo go too. | About 93 ms | Mac only |
 
 Voice isolation works best on a Mac with a Pro or Max chip. Its delay is long enough to notice if
 you listen to yourself in headphones, so prefer **Light** when you monitor your own voice live.
